@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обмани Матвеева</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 600px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-style: italic;
+        }
+        
+        .chat-area {
+            background: #f8f9fa;
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .matveev {
+            background: #e3f2fd;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            color: #1565c0;
+        }
+        
+        .player {
+            background: #dcf8c6;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+            color: #2e7d32;
+        }
+        
+        .system {
+            background: #fff3e0;
+            align-self: center;
+            text-align: center;
+            font-style: italic;
+            color: #bf360c;
+            max-width: 90%;
+        }
+        
+        .question-area {
+            padding: 20px;
+            background: white;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            min-height: 30px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .btn-yes {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .btn-yes:hover {
+            background: #388e3c;
+            transform: scale(1.05);
+        }
+        
+        .btn-no {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-no:hover {
+            background: #d32f2f;
+            transform: scale(1.05);
+        }
+        
+        .btn-restart {
+            background: #ff9800;
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .btn-restart:hover {
+            background: #f57c00;
+        }
+        
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .input-field {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .thinking {
+            font-style: italic;
+            color: #666;
+        }
+        
+        .matveev-avatar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .avatar-icon {
+            width: 30px;
+            height: 30px;
+            background: #1565c0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>Обмани Матвеева</h1>
+            <p>«Меня невозможно обмануть!» — Матвеев</p>
+        </div>
+        
+        <div class="chat-area" id="chatArea">
+            <div class="message matveev">
+                <div class="matveev-avatar">
+                    <span class="avatar-icon">М</span>
+                    <span>Привет! Я Матвеев. Загадай любое животное, а я угадаю!</span>
+                </div>
+            </div>
+            <div class="message system">
+                Попробуй отвечать так, чтобы я ошибся в финальной догадке
+            </div>
+        </div>
+        
+        <div class="question-area">
+            <div class="question-text" id="questionText"></div>
+            
+            <div id="questionButtons" class="buttons">
+                <button class="btn-yes" onclick="answerQuestion('да')">Да ✓</button>
+                <button class="btn-no" onclick="answerQuestion('нет')">Нет ✗</button>
+            </div>
+            
+            <div id="finalGuessArea" class="hidden">
+                <div class="input-area">
+                    <input type="text" id="playerAnswer" class="input-field" placeholder="Кого ты загадал?" autocomplete="off">
+                    <button class="btn-yes" onclick="checkGuess()">Проверить</button>
+                </div>
+            </div>
+            
+            <button class="btn-restart" onclick="restartGame()" id="restartBtn">🔄 Сыграть ещё раз</button>
+        </div>
+    </div>
+
+    <script>
+        // Состояние игры
+        let currentQuestion = 0;
+        let answers = [];
+        let gameState = 'playing'; // playing, guessing, finished
+        
+        const questions = [
+            "Это животное большое?",
+            "Оно живет в воде?",
+            "У него есть шерсть?",
+            "Оно может быть домашним питомцем?",
+            "Оно зеленого цвета?",
+            "Оно умеет летать?",
+            "Оно ест мясо?"
+        ];
+        
+        const chatArea = document.getElementById('chatArea');
+        const questionText = document.getElementById('questionText');
+        const questionButtons = document.getElementById('questionButtons');
+        const finalGuessArea = document.getElementById('finalGuessArea');
+        const restartBtn = document.getElementById('restartBtn');
+        
+        // Добавление сообщения в чат
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            if (sender === 'matveev') {
+                messageDiv.innerHTML = `
+                    <div class="matveev-avatar">
+                        <span class="avatar-icon">М</span>
+                        <span>${text}</span>
+                    </div>
+                `;
+            } else {
+                messageDiv.textContent = text;
+            }
+            
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+        
+        // Начало игры
+        function startGame() {
+            currentQuestion = 0;
+            answers = [];
+            gameState = 'playing';
+            
+            // Очищаем чат
+            chatArea.innerHTML = `
+                <div class="message matveev">
+                    <div class="matveev-avatar">
+                        <span class="avatar-icon">М</span>
+                        <span>Привет! Я Матвеев. Загадай любое животное, а я угадаю!</span>
+                    </div>
+                </div>
+                <div class="message system">
+                    Попробуй отвечать так, чтобы я ошибся в финальной догадке
+                </div>
+            `;
+            
+            questionText.textContent = questions[0];
+            questionButtons.classList.remove('hidden');
+            finalGuessArea.classList.add('hidden');
+        }
+        
+        // Обработка ответа
+        function answerQuestion(answer) {
+            if (gameState !== 'playing') return;
+            
+            // Нормализуем ответ
+            const answerBool = answer === 'да';
+            answers.push(answerBool);
+            
+            // Показываем ответ игрока
+            addMessage(`Вы: ${answer}`, 'player');
+            
+            // Переходим к следующему вопросу или к финальной догадке
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                questionText.textContent = questions[currentQuestion];
+                
+                // Добавляем сообщение от Матвеева с задержкой
+                setTimeout(() => {
+                    addMessage(questions[currentQuestion], 'matveev');
+                }, 500);
+            } else {
+                // Вопросы закончились, Матвеев думает
+                gameState = 'guessing';
+                questionButtons.classList.add('hidden');
+                questionText.innerHTML = '<span class="thinking">Матвеев анализирует ответы... 🤔</span>';
+                
+                setTimeout(() => {
+                    makeGuess();
+                }, 1500);
+            }
+        }
+        
+        // Матвеев делает предположение
+        function makeGuess() {
+            // Логика Матвеева (его "нейросеть")
+            let guess;
+            
+            if (answers[0] && answers[3] && !answers[4]) { // Большое + питомец + не зеленое
+                guess = "Корова";
+            } else if (answers[1] && !answers[2] && !answers[5]) { // В воде + нет шерсти + не летает
+                guess = "Рыба";
+            } else if (answers[4] && !answers[1]) { // Зеленое + не в воде
+                guess = "Крокодил";
+            } else if (answers[5] && answers[6]) { // Летает + ест мясо
+                guess = "Орел";
+            } else if (!answers[0] && answers[2] && answers[3]) { // Маленькое + шерсть + питомец
+                guess = "Кошка";
+            } else {
+                guess = "Хомяк"; // Универсальная догадка
+            }
+            
+            // Матвеев объявляет свою догадку
+            addMessage(`Я знаю! Это... ${guess.toUpperCase()}!!!`, 'matveev');
+            
+            // Показываем поле для ввода настоящего ответа
+            questionText.innerHTML = `Матвеев думает, что это <strong>${guess}</strong>. Кто это был на самом деле?`;
+            finalGuessArea.classList.remove('hidden');
+            
+            // Сохраняем догадку для проверки
+            window.matveevGuess = guess;
+            gameState = 'finished';
+        }
+        
+        // Проверка догадки
+        function checkGuess() {
+            const playerAnswer = document.getElementById('playerAnswer').value.trim();
+            
+            if (!playerAnswer) {
+                alert('Введи, кого ты загадал!');
+                return;
+            }
+            
+            addMessage(`Вы загадали: ${playerAnswer}`, 'player');
+            
+            setTimeout(() => {
+                if (playerAnswer.toLowerCase() === window.matveevGuess.toLowerCase()) {
+                    addMessage(`Матвеев: Ха! Я так и знал! Меня НЕЛЬЗЯ обмануть! 😎`, 'matveev');
+                    questionText.innerHTML = '😞 Ты проиграл... Матвеев угадал!';
+                } else {
+                    addMessage(`Матвеев: ЧТО? ${playerAnswer.toUpperCase()}? Не может быть! 🫢`, 'matveev');
+                    addMessage(`Матвеев: Ты меня обманул... Поздравляю! 🎉`, 'matveev');
+                    questionText.innerHTML = '🎉 Победа! Ты обманул Матвеева!';
+                }
+                
+                finalGuessArea.classList.add('hidden');
+            }, 500);
+        }
+        
+        // Перезапуск игры
+        function restartGame() {
+            startGame();
+        }
+        
+        // Инициализация игры при загрузке
+        startGame();
+    </script>
+</body>
+</html>
